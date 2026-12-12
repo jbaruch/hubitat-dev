@@ -23,17 +23,30 @@ concurrency:
 jobs:
   acr:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      # A push that leaves the package files untouched since the released version (docs, CI) skips
+      # publishing; a package change without a version bump fails here. Contract in the script header.
+      - name: Decide whether to publish
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash .github/publish-gate.sh
+      - if: steps.gate.outputs.publish == 'true'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.11"
       - name: Run pre-publish gates
+        if: steps.gate.outputs.publish == 'true'
         run: bash .github/pre-publish.sh
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.gate.outputs.publish == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jbaruch/agentic-context-registry
           # Review monthly and after ACR release-contract changes; re-pin in a
@@ -41,14 +54,17 @@ jobs:
           ref: 7ddd0254d2cb9a1e1a3c0558a7409f677e9d7ef4
           path: .test-dependencies/acr
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - if: steps.gate.outputs.publish == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .test-dependencies/acr/go.mod
           cache-dependency-path: .test-dependencies/acr/go.sum
       - name: Build pinned ACR publisher
+        if: steps.gate.outputs.publish == 'true'
         working-directory: .test-dependencies/acr
         run: go build -o "$RUNNER_TEMP/acr" ./cmd/acr
       - name: Publish immutable ACR release
+        if: steps.gate.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         uses: jbaruch/coding-policy/.github/actions/publish-acr@afe96582f45b0fb6e8bd292ae7fe6907c48c6426
@@ -58,6 +74,7 @@ jobs:
 
   notes:
     needs: acr
+    if: needs.acr.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
