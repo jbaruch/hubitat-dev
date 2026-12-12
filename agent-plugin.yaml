@@ -1,6 +1,6 @@
 schemaVersion: 1
 name: jbaruch/hubitat-dev
-version: 0.1.86
+version: 0.1.87
 description: 'Context for developing and debugging Hubitat Elevation apps, drivers, and hub environment — sandbox constraints, lifecycle idioms, capability contracts, plus grounded deploy/log-tail/lint mechanisms.'
 source:
   repository: https://github.com/jbaruch/hubitat-dev
