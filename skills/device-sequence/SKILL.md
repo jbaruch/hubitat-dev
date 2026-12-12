@@ -22,10 +22,10 @@ This **physically activates** each device in turn — valves open, lights turn o
 ## Step 3 — Run the sequence
 
 ```
-python3 .tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/hub_device_sequence.py --ip <addr> --devices <id,id,...> --command <name> --duration <seconds> [--off-command <name>]
+python3 skills/hub-scripts/hub_device_sequence.py --ip <addr> --devices <id,id,...> --command <name> --duration <seconds> [--off-command <name>]
 ```
 
-Argument contract, exit codes, and output shape: `skills/_scripts/hub_device_sequence.py` module docstring. Live per-step narration (`[i/N] <device>: <command>`, then the hold) goes to stderr as the walk runs; the JSON summary lands on stdout at the end. A device that fails to dispatch is skipped without a hold and the walk continues. Proceed to Step 4.
+Argument contract, exit codes, and output shape: `skills/hub-scripts/hub_device_sequence.py` module docstring. Live per-step narration (`[i/N] <device>: <command>`, then the hold) goes to stderr as the walk runs; the JSON summary lands on stdout at the end. A device that fails to dispatch is skipped without a hold and the walk continues. Proceed to Step 4.
 
 ## Step 4 — Bind observations to device ids
 

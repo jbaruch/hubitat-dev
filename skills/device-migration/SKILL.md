@@ -25,11 +25,11 @@ The Step 5 verification and the manual path both need this, and it must be read 
 changes:
 
 ```
-python3 .tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/hub_device_usage.py --device <id> --ip <addr> --live
-python3 .tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/hub_device_usage.py --name "<display name>" --ip <addr> --live
+python3 skills/hub-scripts/hub_device_usage.py --device <id> --ip <addr> --live
+python3 skills/hub-scripts/hub_device_usage.py --name "<display name>" --ip <addr> --live
 ```
 
-Argument and output contract: `skills/_scripts/hub_device_usage.py` module docstring. Use `--hub <name>`
+Argument and output contract: `skills/hub-scripts/hub_device_usage.py` module docstring. Use `--hub <name>`
 instead of `--ip` to resolve via `hubs.json` (`hub-config` skill). Keep the report — it is the
 capture, listing app references by enabled/disabled switch state, dashboards, `parentApp`, and child
 devices. `live_audit` is separate: enabled does not mean live, and unknown does not mean inert.
@@ -39,7 +39,7 @@ Proceed to Step 2.
 
 Navigate to `http://<hub-ip>:8080/installedapp/direct/swapDevice` (the Settings → Swap Device tile,
 subtitled "Replace device across all apps at once"). It redirects to a transient app instance at
-`/installedapp/configure/<id>/mainPage`. Drive it with Playwright per `skills/_reference/playwright-ui.md`.
+`/installedapp/configure/<id>/mainPage`. Drive it with Playwright per `skills/hub-reference/playwright-ui.md`.
 
 The page has two pickers — **"Select device to be replaced in apps (old)"** and **"Select
 replacement device for apps (new)"**. The new picker stays **disabled until an old device is
@@ -65,7 +65,7 @@ absent, proceed to Step 3.
 Do not reach for a fallback until you know which one can work. The reason decides:
 
 - **Missing from the OLD list entirely ⇒ it is a child device.** Devices owned by a parent device or
-  a parent app are excluded by design (`skills/_reference/parent-child-devices.md`) — the page says so:
+  a parent app are excluded by design (`skills/hub-reference/parent-child-devices.md`) — the page says so:
   *"Most child devices are not swappable and are not listed here."* **A virtual hop cannot lift that
   exclusion.** The last swap of any chain still targets the child, still ineligible. Go to Step 6.
   (Exceptions Hubitat allows: AirPlay, Bluetooth, HomeKit Controller, Tuya, Wiz.)
@@ -98,7 +98,7 @@ final hop, delete the virtual device — a parked virtual left behind is a devic
 commands and silently does nothing.
 
 **Re-home across hubs over Hub Mesh needs no virtual device.** The "old" device is a Hub Mesh
-**linked** device — `data.source: Linked` in `/hub2/devicesList` (`skills/_reference/parent-child-devices.md`).
+**linked** device — `data.source: Linked` in `/hub2/devicesList` (`skills/hub-reference/parent-child-devices.md`).
 Removing it on its **source** hub orphans the link here: it drops to **`[offline]`** but keeps its id
 and its app bindings — the parking slot, ready-made. Capture its `appsUsing[]` first
 (`/hub2/hubMeshJson` → `sharedDevices[]`, or Step 1's script). Then remove on the source hub, pair the
@@ -132,9 +132,9 @@ The fallback when no swap path exists — the doc's own remedy for an incompatib
 only path for a child device. Work the Step 1 capture: for **each** app using the old device, open
 it, select the new device where the old was selected, de-select the old, configure the new to match
 if the app needs it (every app differs), and hit **Done** — the change does not commit until then,
-and not over observable HTTP (`skills/_reference/playwright-ui.md`).
+and not over observable HTTP (`skills/hub-reference/playwright-ui.md`).
 
-Re-point traps, all grounded in `skills/_reference/playwright-ui.md`:
+Re-point traps, all grounded in `skills/hub-reference/playwright-ui.md`:
 
 - The device input is frequently on a **sub-page**, not the app's main page. Scan for
   `button[name^="_action_href"]` to reach it (gotcha 19) rather than calling a setting unreachable.
@@ -155,9 +155,9 @@ Verify each app's configured input via `appSettings[]` from
 `GET /installedapp/statusJson/<appId>` or the page-specific
 `/installedapp/configure/json/<appId>/<page>.settings`. The former names every resolved device
 setting in one call. Its sibling top-level `settings` field is null
-(`skills/_reference/endpoints.md`). `statusJson.childDevices` is a separate reliable field: a managed
+(`skills/hub-reference/endpoints.md`). `statusJson.childDevices` is a separate reliable field: a managed
 child such as `mZone*` is absent from `/hub2/devicesList` top level, and its id comes from the parent
-app (`skills/_reference/parent-child-devices.md`).
+app (`skills/hub-reference/parent-child-devices.md`).
 
 Trust the configured and live re-reads over picker values:
 
@@ -179,7 +179,7 @@ report a migration complete on a UI success message alone; report it on the Step
 Removing the **old app** (a superseded zone controller, say) is a two-step PrimeVue confirm — a
 "Remove … now?" prompt, then a "This will remove N child device(s)…" prompt, both `button.p-confirm`
 labelled "Yes" — and it **deletes the app's owned child devices**. A dangling reference from another app does not block
-it: a stale Rule Machine `tDev-1` pointing at a deleted device is inert (`skills/_reference/playwright-ui.md`
+it: a stale Rule Machine `tDev-1` pointing at a deleted device is inert (`skills/hub-reference/playwright-ui.md`
 gotcha 22). Agent-initiated Remove/Delete clicks are refused by the auto-mode classifier regardless of
 in-chat approval — the **user performs the destructive delete** (`rules/device-lifecycle.md`), after
 which a fresh retry proceeds.

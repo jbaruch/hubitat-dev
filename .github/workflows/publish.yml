@@ -1,7 +1,11 @@
 name: Publish Plugin
 
-# Thin caller for the canonical fleet publish pipeline
-# (jbaruch/coding-policy#206). Display name preserved for run-name watchers.
+# Job `acr` publishes the explicit agent-plugin.yaml version as an immutable ACR
+# release. Job `notes` (needs: acr) then fills its GitHub release notes with the
+# PRs merged since the previous release. They are separate so that a notes
+# failure reruns alone (`gh run rerun <run-id> --failed`) and never re-runs
+# `acr publish`, which refuses an existing release. Never move an existing
+# v<version> tag.
 
 on:
   push:
@@ -10,17 +14,67 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: publish-plugin
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    uses: jbaruch/coding-policy/.github/workflows/publish-plugin.yml@af116ebf18a7c46a672bf176064908736bc8ac28
-    secrets:
-      TESSL_TOKEN: ${{ secrets.TESSL_TOKEN }}
-    with:
-      python-version: '3.11'
-      pre-publish-script: .github/pre-publish.sh
-      stamp-changelog: true
-      skill-review-credit-outage: skip
+  acr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+      - name: Run pre-publish gates
+        run: bash .github/pre-publish.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jbaruch/agentic-context-registry
+          # Review monthly and after ACR release-contract changes; re-pin in a
+          # dedicated dependency PR, matching jbaruch/coding-policy's pin.
+          ref: f8dffcecc0eb98f13b2d7d90cd399f99208becf2
+          path: .test-dependencies/acr
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .test-dependencies/acr/go.mod
+          cache-dependency-path: .test-dependencies/acr/go.sum
+      - name: Build pinned ACR publisher
+        working-directory: .test-dependencies/acr
+        run: go build -o "$RUNNER_TEMP/acr" ./cmd/acr
+      - name: Publish immutable ACR release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        uses: jbaruch/coding-policy/.github/actions/publish-acr@afe96582f45b0fb6e8bd292ae7fe6907c48c6426
+        with:
+          bin-directory: ${{ runner.temp }}
+          source-commit: ${{ github.sha }}
+
+  notes:
+    needs: acr
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Write release notes from merged PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version: //p' agent-plugin.yaml)"
+          tag="v${version}"
+          previous="$(git tag --list 'v*' --sort=-v:refname --merged "${tag}^" | head -n 1)"
+          args=(-f "tag_name=${tag}")
+          if [ -n "$previous" ]; then
+            args+=(-f "previous_tag_name=${previous}")
+          fi
+          notes="$(gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" "${args[@]}" --jq .body)"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes"

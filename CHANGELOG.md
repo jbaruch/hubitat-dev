@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.85 — 2026-12-12
+
+### Changed
+
+- **Published through the Agentic Context Registry instead of Tessl** (`agent-plugin.yaml`, `agents.yaml`, `.github/workflows/publish.yml`, `.github/workflows/ci.yml`, `README.md`). `.tessl-plugin/plugin.json`, `.tesslignore` and `tessl.json` are gone. A push to `main` publishes the `agent-plugin.yaml` version as an immutable ACR release through coding-policy's `publish-acr` action, after the existing pyright and unit-test gate. CI validates the package with the same pinned ACR build. The coding-policy dev dependency comes from ACR with `freshness: install`.
+- **`skills/_scripts` and `skills/_reference` are the `hub-scripts` and `hub-reference` skills.** ACR ships only declared rules and skills, so the two shared directories gained a `SKILL.md`. Skills and rules name them by package-root path (`skills/hub-scripts/<script>.py`), which ACR rewrites to the installed location. `hub_lint.py` finds its reference data in the sibling `hub-reference` directory in a clone and in an ACR install. The script tests moved to `tests/` so they stay out of the package.
+- **`rules/firmware-update.md` is `rules/zwave-firmware-update.md`.** ACR artifact IDs are unique across a package, and the rule's ID collided with the `firmware-update` skill.
+
 ## 0.1.82 — 2026-09-28
 
 ### Added

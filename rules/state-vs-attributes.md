@@ -21,13 +21,13 @@ Hubitat has two distinct persistence mechanisms. Choosing the wrong one is a des
 - Derive liveness from a **monotonic** attribute — always advances, never change-filtered (`thermostatTime`, `runtimeUpdated`, `sensorsUpdated`). Strongest form: stamp your own clock on each verified read, monotonic by construction.
 - An attribute *named* like a liveness signal is not one. An app's `lastPoll` whose value is a constant string like `Succeeded` is change-filtered like any value, and goes arbitrarily stale on a healthy integration.
 - `isStateChange: true` is the writer-side counterpart: set it when a consumer must see every report, not only changes.
-- `GET /device/eventsJson/<deviceId>` (`skills/_reference/endpoints.md`) is how you measure an attribute's real gap distribution before trusting it.
-- Over HTTP both stores live in `GET /device/fullJson/<id>` and are easy to read backwards: Groovy `state` is top-level **`deviceState`**, attributes are nested **`device.currentStates`** (`skills/_reference/endpoints.md`).
+- `GET /device/eventsJson/<deviceId>` (`skills/hub-reference/endpoints.md`) is how you measure an attribute's real gap distribution before trusting it.
+- Over HTTP both stores live in `GET /device/fullJson/<id>` and are easy to read backwards: Groovy `state` is top-level **`deviceState`**, attributes are nested **`device.currentStates`** (`skills/hub-reference/endpoints.md`).
 - `currentStates[attr].date` in that payload is this trap made concrete — it sits beside `value`, reads like a freshness stamp, and is the last **change**, not the last report.
 - **Per-attribute freshness is not a device-level property.** One attribute channel can be dead while every other channel on the same device reports normally.
 - `lastActivityTime` and a healthy sibling attribute prove the **radio** is alive. Neither proves a given attribute is still being reported.
 - Before trusting a long-unchanged value, check whether that attribute appears **at all** in the retained event window.
-- Run `skills/_scripts/hub_device_events.py --hub <name> --device <id> --expect-attribute <name>` (contract in its module docstring).
+- Run `skills/hub-scripts/hub_device_events.py --hub <name> --device <id> --expect-attribute <name>` (contract in its module docstring).
 - A zero count is a prompt to investigate, never proof. A steady channel on a short `maxEvents` window and a dead one look identical there (`rules/data-collection.md`).
 - Compare the value against the device's physical state to tell them apart.
 - A plausible physical explanation for a frozen value is not evidence. It is the hypothesis the check exists to test (`rules/self-reported-vs-measured.md`).
@@ -39,7 +39,7 @@ Hubitat has two distinct persistence mechanisms. Choosing the wrong one is a des
 - Read the pair, never either value alone. Two disagreeing values that close together are one report.
 - An implausible value there is neither a percentage nor noise to filter out. It is the device asserting a condition.
 - Confirm such a value; never dismiss it as a decoding glitch.
-- Confirm against the raw frame rather than the attribute: force a wakeup with the device's Z-Wave button and read `[BatteryCCReport] level: N` via `skills/_scripts/hub_radiolog.py --ip <addr> --radio zwave`.
+- Confirm against the raw frame rather than the attribute: force a wakeup with the device's Z-Wave button and read `[BatteryCCReport] level: N` via `skills/hub-scripts/hub_radiolog.py --ip <addr> --radio zwave`.
 - A sleepy sensor reports battery only on a wakeup. Tamper does not trigger one.
 - The hub issues a `BatteryCCGet` on wake and the report lands within ~200 ms.
 - A flag present on some wakeups and absent on others is diagnostic, not noise.

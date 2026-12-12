@@ -1,15 +1,32 @@
 {
-  "include": ["skills/_scripts", "evals"],
-  "exclude": ["**/__pycache__", "scratch"],
+  "include": [
+    "skills/hub-scripts",
+    "tests",
+    "evals"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "scratch"
+  ],
   "typeCheckingMode": "standard",
   "executionEnvironments": [
     {
-      "root": "skills/_scripts",
-      "extraPaths": ["skills/_scripts"]
+      "root": "skills/hub-scripts",
+      "extraPaths": [
+        "skills/hub-scripts"
+      ]
     },
     {
       "root": "evals",
-      "extraPaths": ["skills/_scripts"]
+      "extraPaths": [
+        "skills/hub-scripts"
+      ]
+    },
+    {
+      "root": "tests",
+      "extraPaths": [
+        "skills/hub-scripts"
+      ]
     }
   ]
 }

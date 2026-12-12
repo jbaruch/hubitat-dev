@@ -68,7 +68,7 @@ def hubStartupHandler() { reconcile() }
 
 ## Reader side: what an installed app actually watches
 
-- For a **subscription-driven** app, `statusJson.eventSubscriptions[].typeId` is the live surface. Read it with `skills/_scripts/hub_app_subscriptions.py` (contract in its module docstring).
+- For a **subscription-driven** app, `statusJson.eventSubscriptions[].typeId` is the live surface. Read it with `skills/hub-scripts/hub_app_subscriptions.py` (contract in its module docstring).
 - Read the subscriptions, never the app's own settings.
 - Absence is conclusive only for an app type known to consume the device by subscription. Command-only consumers hold none (`rules/device-lifecycle.md`).
 - **Verified for Hubitat Safety Monitor's `useAllWater`:** the toggle is a snapshot taken at the last Done, not a live filter. A device added afterwards is absent from `eventSubscriptions` and its handler never fires.
@@ -80,4 +80,4 @@ def hubStartupHandler() { reconcile() }
 
 - Handler method names are passed as **bare strings**: `subscribe(dev, "switch", "switchHandler")`, `runIn(300, "checkState")`. A typo'd or missing handler name fails quietly — see `rules/groovy-gotchas.md`.
 - Handlers take one `evt` param: `evt.name`, `evt.value`, `evt.device`.
-- Prefer `runIn`/`runInMillis`/`runOnce`/`schedule` (7-field Quartz cron) over any busy-wait. Parent/child app communication goes through exposed methods, never shared `state` — see `skills/_reference/endpoints.md` only for hub-side APIs, not for cross-app calls.
+- Prefer `runIn`/`runInMillis`/`runOnce`/`schedule` (7-field Quartz cron) over any busy-wait. Parent/child app communication goes through exposed methods, never shared `state` — see `skills/hub-reference/endpoints.md` only for hub-side APIs, not for cross-app calls.

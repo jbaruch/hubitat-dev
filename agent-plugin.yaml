@@ -1,0 +1,101 @@
+schemaVersion: 1
+name: jbaruch/hubitat-dev
+version: 0.1.85
+description: 'Context for developing and debugging Hubitat Elevation apps, drivers, and hub environment — sandbox constraints, lifecycle idioms, capability contracts, plus grounded deploy/log-tail/lint mechanisms.'
+source:
+  repository: https://github.com/jbaruch/hubitat-dev
+artifacts:
+  rules:
+    - id: app-lifecycle
+      path: rules/app-lifecycle.md
+      activation:
+        mode: always
+    - id: data-collection
+      path: rules/data-collection.md
+      activation:
+        mode: always
+    - id: device-lifecycle
+      path: rules/device-lifecycle.md
+      activation:
+        mode: always
+    - id: driver-lifecycle
+      path: rules/driver-lifecycle.md
+      activation:
+        mode: always
+    - id: groovy-gotchas
+      path: rules/groovy-gotchas.md
+      activation:
+        mode: always
+    - id: logging-conventions
+      path: rules/logging-conventions.md
+      activation:
+        mode: always
+    - id: multi-hub-topology
+      path: rules/multi-hub-topology.md
+      activation:
+        mode: always
+    - id: platform-bound-validation
+      path: rules/platform-bound-validation.md
+      activation:
+        mode: always
+    - id: room-lighting-shades
+      path: rules/room-lighting-shades.md
+      activation:
+        mode: always
+    - id: sandbox-constraints
+      path: rules/sandbox-constraints.md
+      activation:
+        mode: always
+    - id: self-reported-vs-measured
+      path: rules/self-reported-vs-measured.md
+      activation:
+        mode: always
+    - id: state-vs-attributes
+      path: rules/state-vs-attributes.md
+      activation:
+        mode: always
+    - id: ui-automation
+      path: rules/ui-automation.md
+      activation:
+        mode: always
+    - id: zwave-firmware-update
+      path: rules/zwave-firmware-update.md
+      activation:
+        mode: always
+    - id: zwave-zigbee-mesh
+      path: rules/zwave-zigbee-mesh.md
+      activation:
+        mode: always
+  skills:
+    - id: debug
+      path: skills/debug
+    - id: deploy
+      path: skills/deploy
+    - id: device-command
+      path: skills/device-command
+    - id: device-migration
+      path: skills/device-migration
+    - id: device-removal
+      path: skills/device-removal
+    - id: device-sequence
+      path: skills/device-sequence
+    - id: firmware-update
+      path: skills/firmware-update
+    - id: hub-config
+      path: skills/hub-config
+    - id: hub-reference
+      path: skills/hub-reference
+    - id: hub-scripts
+      path: skills/hub-scripts
+    - id: lint-review
+      path: skills/lint-review
+    - id: mcp-connector
+      path: skills/mcp-connector
+    - id: mesh-health
+      path: skills/mesh-health
+    - id: scaffold
+      path: skills/scaffold
+    - id: sensor-onboarding
+      path: skills/sensor-onboarding
+    - id: test
+      path: skills/test

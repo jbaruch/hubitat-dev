@@ -26,10 +26,10 @@ Proceed to Step 2.
 ## Step 2 — Run the analyzer
 
 ```
-python3 .tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/hub_mesh.py --ip <addr> [--radio zwave|zigbee|both] [--no-probe]
+python3 skills/hub-scripts/hub_mesh.py --ip <addr> [--radio zwave|zigbee|both] [--no-probe]
 ```
 
-Argument contract, output shape, and every flag/rank rule: `skills/_scripts/hub_mesh.py` module docstring.
+Argument contract, output shape, and every flag/rank rule: `skills/hub-scripts/hub_mesh.py` module docstring.
 Output is one JSON object: `{zwave, zigbee, hub_mesh, summary:{critical, warnings}, hub_timezone,
 fetch_warnings}`. `--no-probe` skips the hub-mesh peer probe — the probe is the only thing that
 detects a stale peer record, so drop it only when the peers are unreachable by design.
@@ -96,12 +96,12 @@ signal (LQI/RSSI) and sequence continuity (soft missed-frame hints). When a susp
 confirming, tail its live traffic:
 
 ```
-python3 .tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/hub_radiolog.py --ip <addr> --radio zigbee|zwave \
+python3 skills/hub-scripts/hub_radiolog.py --ip <addr> --radio zigbee|zwave \
     [--name "<device>" | --node <decimal> | --dni <hex> | --device-id <id>] --summary [--seconds N]
 ```
 
 The script emits structured JSON by default; `--summary` gives the per-device rollup you want for
-diagnosis (raw per-frame JSON otherwise). Argument and frame contract: `skills/_scripts/hub_radiolog.py` module docstring.
+diagnosis (raw per-frame JSON otherwise). Argument and frame contract: `skills/hub-scripts/hub_radiolog.py` module docstring.
 `--node` takes a **decimal** node id. A Z-Wave device's `deviceNetworkId` is **hex** — pass it to `--dni`,
 or filter by `--device-id` (`rules/zwave-zigbee-mesh.md`).
 For a Z-Wave device that is slow or **flapping**, operate it while capturing and read the `--summary`
@@ -109,7 +109,7 @@ For a Z-Wave device that is slow or **flapping**, operate it while capturing and
 worse or spikier than the device's, the hub's receiver is the bottleneck, from its RF environment
 rather than the device or distance. Get the hub's receiver out of that noise by relocating the hub,
 fitting an external antenna, or separating co-located 900 MHz hubs. Do not touch the device. See
-`skills/_reference/zwave-lifecycle.md` (TransmitReport). **`transmit_report` may be absent**
+`skills/hub-reference/zwave-lifecycle.md` (TransmitReport). **`transmit_report` may be absent**
 (observed 2.5.1.140); the present fields (`transmit status`, `routing attempts`, `route speed`,
 `took`) still separate a real drop from a slow S2/FLiRS exchange.
 Read the hub's own noise floor from the `--summary` `background_rssi` rollup. The hub polls it
@@ -134,7 +134,7 @@ is what stops it recurring.
 Ghost/failed-node removal and channel changes are **hub-UI actions** (Z-Wave Details → Refresh then
 Remove; Zigbee Details → change channel/power) — this skill does not automate destructive mesh
 operations. A FAILED-**orphan** force-remove via `POST /hub/zwave/nodeRemove` and a full Z-Wave network
-rebuild via `GET /hub/zwaveRepair2` are groundable HTTP (`skills/_reference/endpoints.md`), but destructive
+rebuild via `GET /hub/zwaveRepair2` are groundable HTTP (`skills/hub-reference/endpoints.md`), but destructive
 removal stays guide-the-user, never auto-run. Never call `zwaveRepair2` to check on a rebuild — it
 starts one (`rules/zwave-zigbee-mesh.md`); poll `GET /hub/zwaveRepair2Status` / `GET /hub/checkZwaveRepairRunning`. Guide the user through the UI step, and offer
 `Skill(skill: "debug")` if a driver-level log-tail would confirm the device side. Finish here.

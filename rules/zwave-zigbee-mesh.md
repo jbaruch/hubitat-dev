@@ -6,7 +6,7 @@ description: What Hubitat's Z-Wave/Zigbee mesh metrics mean, the backend RSSI/ti
 # Z-Wave & Zigbee Mesh Health
 
 Radio-mesh diagnosis is a different axis from code debugging. The data comes from three
-undocumented JSON endpoints (`skills/_reference/endpoints.md`); `skills/_scripts/hub_mesh.py` fetches and flags,
+undocumented JSON endpoints (`skills/hub-reference/endpoints.md`); `skills/hub-scripts/hub_mesh.py` fetches and flags,
 the `mesh-health` skill interprets. Hubitat publishes **no numeric "bad" thresholds** — flag
 unambiguous signals and rank the rest; never assert an invented cutoff.
 
@@ -31,7 +31,7 @@ healthy, so the devices are fine" — see `The command path`.
 - Never use the JSON `beaming` key as repeater proof.
 - `routeChanges` — classic-mesh stability indicator; frequent changes mean the Last Working Route keeps failing. Reported by the **legacy** backend; `N/A` on the zwaveJS backend.
 - `neighbors` — how many nodes a **classic-mesh** node hears. `0` for Long Range nodes (a star has none — see below), not a backend artifact.
-- A Z-Wave device's `deviceNetworkId` is **hex**; `nodeId` and every node-facing surface are **decimal** (`skills/_reference/endpoints.md`).
+- A Z-Wave device's `deviceNetworkId` is **hex**; `nodeId` and every node-facing surface are **decimal** (`skills/hub-reference/endpoints.md`).
 - Never pass a `deviceNetworkId` to anything taking a node id.
 - Never read an empty capture as proof a device is silent. Re-check the id form first.
 - Convert with `hub_radiolog.py --dni`, or filter by `--device-id` instead.
@@ -77,7 +77,7 @@ healthy, so the devices are fine" — see `The command path`.
 - **LR is a star**: every LR node talks **directly** to the hub — no routing, no hops, **no repeaters** (Z-Wave Alliance / Silicon Labs). `neighbors:0` and a direct `route` (`01 -> <node>`) are inherent to LR, not faults. LR uses per-transmission dynamic power control over a long link budget, so a distant LR node sitting at −85…−93 dBm can be normal.
 - **Never suggest a repeater or a Z-Wave repair for an LR node** — neither exists in a star. An **unreliable LR device at distance** (weak signal and/or high RTT, intermittently FAILED) is a genuine tradeoff, not one fix. Improving the direct link (hub antenna/placement, LR channel/interference) keeps LR's simplicity and its reliability-when-the-link-holds. Re-including as classic mesh gains repeater routing for a marginal link but takes on mesh's routing flakiness (route changes, LWR failures, slow hops). The choice is situational and contested — **many networks find LR more reliable than mesh, so do not default to mesh** — surface the tradeoff and let the owner decide.
 - **Classic mesh** (id ≤ 232) is the only place `neighbors`, multi-hop `route`, `routeChanges`, repeaters, and Z-Wave repair apply.
-- **A sleepy battery node has no on-demand route rebuild.** Its Z-Wave Details row offers only Refresh · State — no per-node "Rebuild route". Only a **global network rebuild** reaches it (`GET /hub/zwaveRepair2`, `skills/_reference/endpoints.md`), and its route rebuilds **on its next wake**, sitting in the rebuild's Pending list and completing async. For a marginal battery node the durable fix is RF/topology — a repeater near it — not a repair click.
+- **A sleepy battery node has no on-demand route rebuild.** Its Z-Wave Details row offers only Refresh · State — no per-node "Rebuild route". Only a **global network rebuild** reaches it (`GET /hub/zwaveRepair2`, `skills/hub-reference/endpoints.md`), and its route rebuilds **on its next wake**, sitting in the rebuild's Pending list and completing async. For a marginal battery node the durable fix is RF/topology — a repeater near it — not a repair click.
 - **A newly added repeater with high `hears` but near-zero `heard by` (`/hub/zwaveTopology`) is a hypothesis to verify, not a verdict.** It may be an unpropagated neighbour table rather than a placement fault. Read `heard by` and corroborate before concluding a fresh repeater is badly placed. Unverified (n=1, one build, reboot confounded with a version change): a `zwaveRepair2` rebuild may not refresh neighbour tables where a hub reboot did. Treat "reboot after adding repeaters" as a lead to test, not standing guidance.
 
 ## Zigbee: liveness, and where signal actually lives
@@ -93,7 +93,7 @@ healthy, so the devices are fine" — see `The command path`.
 
 ## Live radio traffic (the log sockets)
 
-- `ws://<ip>/zwaveLogsocket` and `ws://<ip>/zigbeeLogsocket` stream per-frame decoded traffic — distinct from the driver `/logsocket`. Tail via `skills/_scripts/hub_radiolog.py`; the snapshot says who is weak, the log shows it happening.
+- `ws://<ip>/zwaveLogsocket` and `ws://<ip>/zigbeeLogsocket` stream per-frame decoded traffic — distinct from the driver `/logsocket`. Tail via `skills/hub-scripts/hub_radiolog.py`; the snapshot says who is weak, the log shows it happening.
 - Read them for live signal (Zigbee `lastHopLqi`/`lastHopRssi`, Z-Wave per-frame `RSSI: -NN dBm`), `sequence` gaps (a soft missed-frame hint, not a hard drop count — the counter is shared across the device's traffic), and which cluster/command a device uses.
 - `lastHopLqi`/`lastHopRssi` are the **last hop into the hub** — for a routed device that is the repeater→hub link, not the end device's own radio. ZCL cluster names for the common clusters; `0xFC00–0xFFFE` is manufacturer-specific, `0xE000–0xEFFF` is reserved space vendors (Tuya) use off-spec.
 - The Z-Wave **TransmitReport** (`hub_radiolog --summary` → `transmit_report`) gives the noise floor and SNR at *both* ends. An elevated or spiky **hub** noise floor with `hub_snr` well below `dest_snr` means the hub's own receiver is the bottleneck, from its RF environment rather than the device or distance. Common culprits are co-located 900 MHz radios, USB3, and gear clusters. The fix gets the hub's receiver out of that noise by relocating the hub, fitting an external antenna, or separating co-located hubs. Never the device.
@@ -107,13 +107,13 @@ healthy, so the devices are fine" — see `The command path`.
 
 - **LR devices join via SmartStart, not classic inclusion** — the DSK/QR is added to the hub's provisioning list and the device auto-includes on power-up (no add-mode, no button). LR inclusion is S2-mandatory; the new node gets an id ≥ 256.
 - **Graceful removal is two steps and one is physical**: remove the device from the SmartStart provisioning list (else it re-includes), *and* exclude/factory-reset the physical device. An agent cannot do the physical step — so removal is guide-the-user, not automate.
-- **The tooling confirms a removal, it does not trigger one.** Including or excluding a real device is hub-UI + physical — no endpoint triggers it. Confirm a removal two ways: the snapshot node-count/id diff, and the radio-log signature (`skills/_reference/zwave-lifecycle.md`).
-- Force-remove (`RemoveFailedNode`) applies only to a FAILED **orphan ghost**, never a recoverable real device — groundable via `POST /hub/zwave/nodeRemove`. A full Z-Wave network rebuild is groundable too, via `GET /hub/zwaveRepair2` — both in `skills/_reference/endpoints.md`.
-- **`/hub/zwaveRepair2` is a trigger, never a status check.** Called on an idle hub it starts a rebuild, and its `{"success":false,"message":"Inclusion or rebuild is already running"}` is a side effect of one already running. Poll `GET /hub/zwaveRepair2Status` or `GET /hub/checkZwaveRepairRunning` instead (`skills/_reference/endpoints.md`).
+- **The tooling confirms a removal, it does not trigger one.** Including or excluding a real device is hub-UI + physical — no endpoint triggers it. Confirm a removal two ways: the snapshot node-count/id diff, and the radio-log signature (`skills/hub-reference/zwave-lifecycle.md`).
+- Force-remove (`RemoveFailedNode`) applies only to a FAILED **orphan ghost**, never a recoverable real device — groundable via `POST /hub/zwave/nodeRemove`. A full Z-Wave network rebuild is groundable too, via `GET /hub/zwaveRepair2` — both in `skills/hub-reference/endpoints.md`.
+- **`/hub/zwaveRepair2` is a trigger, never a status check.** Called on an idle hub it starts a rebuild, and its `{"success":false,"message":"Inclusion or rebuild is already running"}` is a side effect of one already running. Poll `GET /hub/zwaveRepair2Status` or `GET /hub/checkZwaveRepairRunning` instead (`skills/hub-reference/endpoints.md`).
 
 ## Grounding sources
 
 - Field meanings: Hubitat docs (Z-Wave Details, Zigbee Details, Troubleshoot Z-Wave/Zigbee) and staff mesh-details explanations.
 - LR star topology, no repeaters, node-id ≥ 256, dynamic power, S2-only: Z-Wave Alliance and Silicon Labs LR overview.
 - Protocol constants: Silicon Labs Z-Wave 700/800 receiver sensitivity (per modulation); IEEE 802.15.4 §8.1.2.2 (channels 11–26), LQI 0–255.
-- Backend-vs-topology split and node/device shapes: verified live on 2.5.1.128 across a zwaveJS ("Apps") and a legacy ("Devices") hub (`skills/_reference/endpoints.md`).
+- Backend-vs-topology split and node/device shapes: verified live on 2.5.1.128 across a zwaveJS ("Apps") and a legacy ("Devices") hub (`skills/hub-reference/endpoints.md`).
