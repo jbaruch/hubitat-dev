@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.88 — 2026-12-12
+
+### Changed
+
+- **Each rule is a compact router to its full contract** (`rules/*.md`, `skills/hub-reference/rules/*.md`). A rule keeps its trigger, a Required Read naming `skills/hub-reference/rules/<rule>.md`, and its unconditional boundaries; the full text moved to that reference unchanged. The always-loaded rules shrink from 92 KB to 10 KB, under the 24 KB `AGENTS.md` limit the ACR publish rehearsal enforces for Antigravity.
+- **CI checks an installed session** (`tests/check_installed_package.py`, `.github/workflows/ci.yml`). It installs the package for Claude Code, Codex and Antigravity and checks that every full contract is realized intact and every Required Read path in `AGENTS.md` resolves.
+- **Moved contracts point at the scripts that own their thresholds** (`skills/hub-reference/rules/zwave-firmware-update.md`, `device-lifecycle.md`, `zwave-zigbee-mesh.md`). The firmware guardrails, the live-consumer evidence rules and the load-bearing repeater selection now name `hub_fw_update.py`, `analyze_liveness()` and `analyze_route_fan_in()` instead of restating their values.
+
 ## 0.1.87 — 2026-12-12
 
 ### Fixed

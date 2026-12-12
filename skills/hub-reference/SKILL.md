@@ -10,4 +10,4 @@ Process steps in order. Do not skip ahead.
 
 ## Step 1 — Read the file a rule or skill names
 
-Read the `skills/hub-reference/<file>` a rule or skill links, in full. `capabilities.json` and `allowed-imports.txt` are also read by `skills/hub-scripts/hub_lint.py`. Finish here.
+Read the `skills/hub-reference/<file>` a rule or skill links, in full. `rules/<rule>.md` here holds each plugin rule's full contract, which that rule's Required Read names. `capabilities.json` and `allowed-imports.txt` are also read by `skills/hub-scripts/hub_lint.py`. Finish here.
