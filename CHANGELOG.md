@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.89 — 2026-12-12
+
+### Changed
+
+- **The README states that Tessl publishing has stopped** (`README.md`). Tessl releases end at 0.1.84; ACR is the only distribution from 0.1.86 on.
+
 ## 0.1.88 — 2026-12-12
 
 ### Changed
