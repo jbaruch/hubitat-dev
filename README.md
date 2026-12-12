@@ -1,10 +1,9 @@
-[![tessl](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.tessl.io%2Fv1%2Fbadges%2Fjbaruch%2Fhubitat-dev)](https://tessl.io/registry/jbaruch/hubitat-dev)
 
 # hubitat-dev
 
 Context for developing and debugging **Hubitat Elevation** apps, drivers, and the hub environment. This plugin does not write your Groovy for you — it makes an agent write it *correctly*: the sandbox constraints, lifecycle idioms, and capability contracts that the platform enforces but the docs bury, plus thin mechanisms for the deploy / log-tail / lint loop the hub gives you no official API for.
 
-Grounded against real hardware: Hubitat C-8 Pro, platform builds through 2.5.1.133, local network, Hub Security off. The code-editor and logging endpoints it drives are undocumented and version-sensitive — see `skills/_reference/endpoints.md` for what was verified and when.
+Grounded against real hardware: Hubitat C-8 Pro, platform builds through 2.5.1.133, local network, Hub Security off. The code-editor and logging endpoints it drives are undocumented and version-sensitive — see `skills/hub-reference/endpoints.md` for what was verified and when.
 
 ## What it covers
 
@@ -16,10 +15,10 @@ Grounded against real hardware: Hubitat C-8 Pro, platform builds through 2.5.1.1
 - **Live radio traffic** — tail `zwaveLogsocket` / `zigbeeLogsocket` for per-frame signal grounded in Hubitat's metrics and the Z-Wave Alliance/Silabs/IEEE 802.15.4 protocol specs.
 - **Lint** — catch the sandbox violations and silent-failure traps (bad imports, handler-name typos, capability→command gaps, the `installed()`/`updated()` first-run trap) before you paste.
 - **Test** — take apps and drivers off-hub for real unit tests.
-- **UI automation** — for the operations the hub exposes only through its web UI (installing an app instance, configuring built-in/community apps, deleting a device or app, importing devices, reading a backup), drive it with the Playwright MCP — with the Vue/MDL selection traps and silent-failure gotchas documented so a mutation is never assumed to have stuck (`skills/_reference/playwright-ui.md`).
+- **UI automation** — for the operations the hub exposes only through its web UI (installing an app instance, configuring built-in/community apps, deleting a device or app, importing devices, reading a backup), drive it with the Playwright MCP — with the Vue/MDL selection traps and silent-failure gotchas documented so a mutation is never assumed to have stuck (`skills/hub-reference/playwright-ui.md`).
 - **Device removal** — before deleting a device, read the hub's own "in use by" list (`/device/fullJson`) and warn with the concrete reference blast radius (enabled/disabled app switch state, dashboards, parent/child). Audit actual consumers separately through subscriptions or type-specific live state.
 - **Device replacement** — capture old memberships before replacement and re-wire them onto the new device id.
-- **MCP control** — drive the hub through its first-party **AI (MCP) Connector Integration** (a local MCP server the hub hosts): connect with the bearer token, discover the live tool surface, and prefer read-only tools while gating sensitive actions behind `allowSensitive` (`skills/_reference/mcp-connector.md`).
+- **MCP control** — drive the hub through its first-party **AI (MCP) Connector Integration** (a local MCP server the hub hosts): connect with the bearer token, discover the live tool surface, and prefer read-only tools while gating sensitive actions behind `allowSensitive` (`skills/hub-reference/mcp-connector.md`).
 
 ## Rules
 
@@ -64,9 +63,18 @@ Typical loop: `scaffold` → `lint-review` → `deploy` → `debug`, with `hub-c
 
 ## Installation
 
+Install with the [Agentic Context Registry](https://github.com/jbaruch/agentic-context-registry) CLI:
+
 ```
-tessl install jbaruch/hubitat-dev
+acr install github:jbaruch/hubitat-dev@latest
+acr realize
 ```
+
+The rules land in the project's `AGENTS.md`, and the skills in the agent's skills directory as `acr__jbaruch__hubitat-dev__<skill>`. `hub-scripts` and `hub-reference` are support skills: the shared scripts and reference data the other skills run and cite.
+
+### Moving from Tessl
+
+Remove `jbaruch/hubitat-dev` from `tessl.json`, run the two commands above, and point anything that called `.tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/<script>` at the realized `acr__jbaruch__hubitat-dev__hub-scripts/<script>` instead. `skills/_scripts` and `skills/_reference` are now `skills/hub-scripts` and `skills/hub-reference`.
 
 ## Hubs
 

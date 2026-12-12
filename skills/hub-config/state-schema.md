@@ -1,8 +1,8 @@
 # hubs.json — schema
 
 The stateful artifact recording how to reach each Hubitat hub for **code** operations
-(deploy, pull, log-tail). Owner: `skills/_scripts/hubs_config.py` (sole writer; owns migration).
-Readers: `skills/_scripts/hubclient.py` (`load_hubs`, `resolve_hub`) via `hub_pull.py` / `hub_deploy.py`.
+(deploy, pull, log-tail). Owner: `skills/hub-scripts/hubs_config.py` (sole writer; owns migration).
+Readers: `skills/hub-scripts/hubclient.py` (`load_hubs`, `resolve_hub`) via `hub_pull.py` / `hub_deploy.py`.
 
 ## Shape (schema_version 1)
 

@@ -8,12 +8,12 @@ description: Update Z-Wave device firmware on a Hubitat hub via the native zwave
 Process steps in order. Do not skip ahead.
 
 The always-on knowledge — why this is dangerous, the prerequisites, vendor-latest sourcing, and the
-guardrails — is `rules/firmware-update.md`. This skill is the step-by-step procedure; read the rule first.
+guardrails — is `rules/zwave-firmware-update.md`. This skill is the step-by-step procedure; read the rule first.
 
 Hubitat's built-in **Device firmware updater** (Settings → Z-Wave Details → Maintenance) flashes OTA
 over the same radio the device already uses — no driver swap, no self-hosting, and it handles **LR +
 S2** that the community driver-swap updaters stall on. Its HTTP surface and every field are grounded
-in `hub_fw_update.py` and `../_reference/endpoints.md`.
+in `hub_fw_update.py` and `skills/hub-reference/endpoints.md`.
 
 **The load-bearing hazard:** a **failed OR stalled** OTA can hang the entire zwaveJS controller — the
 hub keeps returning `success:true` but transmits nothing, freezing every Z-Wave node at once (Zigbee
@@ -64,7 +64,7 @@ Confirm via `GET /hub/zwave/deviceFirmware/files`. Proceed to Step 5.
 Write a worklist `[{"nodeId":N,"fileName":"X.gbl","target":"2.6","name":"…"}, …]` and run:
 
 ```
-python3 skills/_scripts/hub_fw_update.py --ip <addr> --worklist work.json --canary <devId>:<nodeId>
+python3 skills/hub-scripts/hub_fw_update.py --ip <addr> --worklist work.json --canary <devId>:<nodeId>
 ```
 
 Full argument/flow/hazard contract: the `hub_fw_update.py` module docstring. It is idempotent (skips
@@ -78,8 +78,8 @@ nodes already at target) and carries **two required guards plus a floor**:
   does not clear, in two reported buckets: `skipped_weak` (override when attended with `--flash-weak`) and
   `skipped_unknown` (override when attended with `--flash-unmeasured`). The two overrides are independent —
   a flash-everything run passes both. Which bucket a node lands in is the script's decision predicate:
-  `rssi_gate()` in `skills/_scripts/hub_fw_update.py`, with the policy it implements in
-  `rules/firmware-update.md` Guardrails.
+  `rssi_gate()` in `skills/hub-scripts/hub_fw_update.py`, with the policy it implements in
+  `rules/zwave-firmware-update.md` Guardrails.
 
 **One batch per radio** (a hub's Z-Wave is single-threaded for OTA); use `--wait-pid` to chain a second
 batch after the first, or run different hubs in parallel. Never run two flashes into the same radio at

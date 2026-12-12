@@ -17,7 +17,7 @@ A cloud integration's child-device attributes arrive through one `sendEvent` pat
 ## Detect it by timestamp
 
 - Config echoed back freezes at the **install timestamp**. Live state carries a **recent** timestamp. Both arrive via `sendEvent` and render identically.
-- Before trusting a cloud attribute, check whether its `currentStates[<attr>].date` has moved since install (`skills/_reference/endpoints.md`). A round value, identical across units, unchanged since install is a default, not a measurement.
+- Before trusting a cloud attribute, check whether its `currentStates[<attr>].date` has moved since install (`skills/hub-reference/endpoints.md`). A round value, identical across units, unchanged since install is a default, not a measurement.
 
 ## Rank suspicion by observability
 
@@ -35,7 +35,7 @@ A cloud integration's child-device attributes arrive through one `sendEvent` pat
 
 - The integration publishes both the inputs and the outputs. The input→output wiring is measurable from the hub without vendor docs.
 - Change exactly one field in the vendor's own app.
-- `POST /device/runmethod {"method":"refresh"}` to force the integration's read immediately (`skills/_reference/endpoints.md`).
+- `POST /device/runmethod {"method":"refresh"}` to force the integration's read immediately (`skills/hub-reference/endpoints.md`).
 - Diff `fullJson.currentStates` before and after to see which outputs that field drove.
 - Establish which inputs matter **before** correcting any. Field names do not state the wiring.
 - Two units with matching inputs producing matching outputs confirms the model is deterministic and the full input set is identified.
