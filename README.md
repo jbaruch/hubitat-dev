@@ -78,6 +78,8 @@ The rules land in the project's `AGENTS.md`, and the skills in the agent's skill
 
 ### Moving from Tessl
 
+Tessl releases stopped at 0.1.84. ACR is the only distribution from 0.1.86 on.
+
 Remove `jbaruch/hubitat-dev` from `tessl.json`, run the two commands above, and point anything that called `.tessl/plugins/jbaruch/hubitat-dev/skills/_scripts/<script>` at the realized `acr__jbaruch__hubitat-dev__hub-scripts/<script>` instead. `skills/_scripts` and `skills/_reference` are now `skills/hub-scripts` and `skills/hub-reference`.
 
 ## Hubs
