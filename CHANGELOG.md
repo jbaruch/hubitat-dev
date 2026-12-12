@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.86 — 2026-12-12
+
+### Fixed
+
+- **The first ACR publish refused the package** (`.github/pre-publish.sh`). The pre-publish unit tests wrote `__pycache__` into `skills/hub-scripts/`, and `acr publish` rejects compiled Python under a declared skill. The gate now runs with `PYTHONDONTWRITEBYTECODE=1`. The `v0.1.85` tag stays where it is with no release, since a published tag never moves.
+
 ## 0.1.85 — 2026-12-12
 
 ### Changed
