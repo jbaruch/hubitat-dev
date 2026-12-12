@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.88 — 2026-12-12
+
+### Changed
+
+- **Each rule is a compact router to its full contract** (`rules/*.md`, `skills/hub-reference/rules/*.md`). A rule keeps its trigger, a Required Read naming `skills/hub-reference/rules/<rule>.md`, and its unconditional boundaries; the full text moved to that reference unchanged. The always-loaded rules shrink from 92 KB to 10 KB, under the 24 KB `AGENTS.md` limit the ACR publish rehearsal enforces for Antigravity.
+
 ## 0.1.87 — 2026-12-12
 
 ### Fixed
