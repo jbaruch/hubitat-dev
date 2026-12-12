@@ -40,6 +40,7 @@ All rules are always-on — installing the plugin means you want this context.
 | [device-lifecycle](rules/device-lifecycle.md) | Removing a device — distinguish delete blast radius from live consumers, warn before deleting, verify after, and re-wire references onto a replacement. |
 | [data-collection](rules/data-collection.md) | Using the hub to collect sensor data — name devices by function and position, raise event retention (`maxEvents` defaults to 11), harvest the change-filtered `eventsJson`, and reach for a driver only when the hub must act live. |
 | [platform-bound-validation](rules/platform-bound-validation.md) | Behavior-scoped authority for the testing carve-out — CI covers deterministic logic while live-hub procedures validate scheduler, lifecycle, event, and platform-only execution. |
+| [zwave-firmware-update](rules/zwave-firmware-update.md) | Z-Wave OTA firmware updates — a failed or stalled flash can hang the whole controller; prerequisites, vendor-latest sourcing, and the mandatory watchdog, canary and RSSI-floor guardrails. |
 
 ## Skills
 
@@ -58,6 +59,9 @@ All rules are always-on — installing the plugin means you want this context.
 | [device-migration](skills/device-migration/SKILL.md) | Moving every app reference from an old device to a new one — Swap Device, a virtual bridge/parking slot, a Hub Mesh re-home across hubs, or a guided manual re-select, chosen by why the swap is blocked. |
 | [sensor-onboarding](skills/sensor-onboarding/SKILL.md) | Onboarding sensors (or a fleet) with a verified step per device — pair, confirm the driver, name by function+position, raise retention, read the real preferences, mirror to a peer hub, add to inactivity monitoring, acceptance-test past the settling window, and reconcile the inventory. |
 | [mcp-connector](skills/mcp-connector/SKILL.md) | Driving the hub through its first-party AI (MCP) Connector Integration — connect with the bearer token, discover the live tool surface, prefer read-only tools, gate sensitive actions with `allowSensitive`, and verify the mutation (dispatched ≠ executed). |
+| [firmware-update](skills/firmware-update/SKILL.md) | Updating Z-Wave device firmware through the hub's native zwaveJS updater — find installed versions and vendor-latest images, then batch-flash with the radio-hang watchdog. |
+| [hub-scripts](skills/hub-scripts/SKILL.md) | Support skill, not user-invocable: the shared scripts the other skills run (`hub_deploy.py`, `hub_logtail.py`, `hub_mesh.py`, …). |
+| [hub-reference](skills/hub-reference/SKILL.md) | Support skill, not user-invocable: the grounded reference data the rules and skills cite (`endpoints.md`, `playwright-ui.md`, `capabilities.json`, …). |
 
 Typical loop: `scaffold` → `lint-review` → `deploy` → `debug`, with `hub-config` set up once and `test` for anything with real logic. `mesh-health` is orthogonal — reach for it when the problem is the radio network (a flaky device, a ghost node) rather than the code.
 
@@ -70,7 +74,7 @@ acr install github:jbaruch/hubitat-dev@latest
 acr realize
 ```
 
-The rules land in the project's `AGENTS.md`, and the skills in the agent's skills directory as `acr__jbaruch__hubitat-dev__<skill>`. `hub-scripts` and `hub-reference` are support skills: the shared scripts and reference data the other skills run and cite.
+The rules land in the project's `AGENTS.md`, and the skills in the agent's skills directory as `acr__jbaruch__hubitat-dev__<skill>`.
 
 ### Moving from Tessl
 

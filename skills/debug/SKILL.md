@@ -39,11 +39,11 @@ Have the source in hand so the log can be read against it. Proceed to Step 2.
 ## Step 2 — Tail, filtered
 
 ```
-python3 skills/hub-scripts/hub_logtail.py --ip <addr> \
+python3 skills/hub-scripts/hub_logtail.py --ip <addr> --json \
     [--socket logsocket|eventsocket] [--name "<name>"] [--min-level debug] [--seconds N | --follow]
 ```
 
-Argument and output contract, filter semantics, and frame shape: `skills/hub-scripts/hub_logtail.py` module docstring, and `skills/hub-reference/endpoints.md` for the raw frame fields. Filter tightly — `--name` to the app/driver under test — so the stream is readable. Default is a bounded window; use `--follow` only when the user will actively trigger the behavior.
+`--json` prints one JSON object per frame on stdout, which Step 4 reads; without it the script prints human-formatted lines. Argument and output contract, filter semantics, and frame shape: `skills/hub-scripts/hub_logtail.py` module docstring, and `skills/hub-reference/endpoints.md` for the raw frame fields. Filter tightly — `--name` to the app/driver under test — so the stream is readable. Default is a bounded window; use `--follow` only when the user will actively trigger the behavior.
 
 Proceed to Step 3.
 
