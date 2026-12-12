@@ -20,12 +20,8 @@ them onto the new id.
 - Run `skills/hub-scripts/hub_device_usage.py --live` when the question is "what actually consumes this device?"
 - The three-state result is `live`, `not_live`, or `unknown`.
 - Never report `unknown` as inert.
-- For a subscription-driven app, a matching `statusJson.eventSubscriptions[].typeId` is positive live evidence.
-- Subscription absence is conclusive only for an app type known to consume the device by subscription.
-- Command-only consumers legitimately have no subscription and remain `unknown` without another live surface.
-- For a Rule Machine **trigger**, `state.trigDevs` is authoritative. A trigger remains there while a Required Expression is false even though its event subscription is temporarily absent.
-- A Rule Machine action or condition device need not appear in `trigDevs`. Absence from that trigger map is not a liveness negative without trigger-role evidence such as a matching `tDev*` setting or `trigDevsW` entry.
-- `state.trigDevsW` and stale `tDev-N` settings are withdrawn bookkeeping, not live triggers. They remain deletion blast-radius references.
+- `analyze_liveness()` in `skills/hub-scripts/hub_device_usage.py` owns the evidence predicates behind those three states; the module docstring states them.
+- `state.trigDevsW` and stale `tDev-N` settings stay deletion blast-radius references.
 - An enabled RM rule that carries an **event trigger** and has **zero** `eventSubscriptions` is inert in every mode (`rules/ui-automation.md`).
 - Establish the trigger role from `state.trigDevs` or a `tDev*` setting before reading zero as broken. An action-only rule legitimately holds none.
 - A trigger stays in `state.trigDevs` whether the Required Expression is false or broken. The two are told apart at the rule's RE state, never at the subscription count alone.

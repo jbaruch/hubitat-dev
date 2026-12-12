@@ -55,3 +55,7 @@ jobs:
         run: go build -o "$RUNNER_TEMP/acr" ./cmd/acr
       - name: Validate the ACR package
         run: '"$RUNNER_TEMP/acr" validate .'
+      # Router rules send each session to skills/hub-reference/rules/<rule>.md; prove an installed
+      # session receives every full contract and can open it from AGENTS.md.
+      - name: Installed-session acceptance
+        run: python3 tests/check_installed_package.py --acr "$RUNNER_TEMP/acr"
