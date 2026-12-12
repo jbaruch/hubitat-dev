@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.87 — 2026-12-12
+
+### Fixed
+
+- **CI and publishing built ACR from a pre-v0.3.0 commit** (`.github/workflows/ci.yml`, `.github/workflows/publish.yml`). That build walked the filesystem instead of the Git inventory, which is why 0.1.85's publish picked up the ignored `__pycache__`. Both workflows now build ACR at `7ddd0254`, the commit coding-policy pins, and the `PYTHONDONTWRITEBYTECODE` workaround from 0.1.86 is gone. The package content is unchanged; the version moves because each published version is an immutable tag.
+
 ## 0.1.86 — 2026-12-12
 
 ### Fixed
